@@ -1,0 +1,62 @@
+name: terraform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: ${{ matrix.tool }} ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tool: terraform
+            version: "1.7.5"
+          - tool: terraform
+            version: latest
+          - tool: tofu
+            version: latest
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        if: matrix.tool == 'terraform'
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ matrix.version }}
+          terraform_wrapper: false
+
+      - name: Set up OpenTofu
+        if: matrix.tool == 'tofu'
+        uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: ${{ matrix.version }}
+          tofu_wrapper: false
+
+      - name: Format
+        run: ${{ matrix.tool }} fmt -check -recursive
+
+      - name: Validate module
+        run: |
+          ${{ matrix.tool }} init -backend=false
+          ${{ matrix.tool }} validate
+
+      - name: Unit tests
+        run: ${{ matrix.tool }} test
+
+      - name: Validate example
+        working-directory: examples/basic
+        run: |
+          ${{ matrix.tool }} init -backend=false
+          ${{ matrix.tool }} validate
