@@ -35,3 +35,6 @@ terraform.rc
 .terraform.lock.hcl
 .dccache
 .infracost
+
+# Provider lock files are not committed for reusable modules
+.terraform.lock.hcl

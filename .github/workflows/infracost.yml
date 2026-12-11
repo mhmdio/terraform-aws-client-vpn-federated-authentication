@@ -19,10 +19,10 @@ jobs:
 
     steps:
       - name: Clone repo
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
-      - name: Infracost Actions
-        uses: infracost/actions@v2.0.0
+      - name: Set up Infracost
+        uses: infracost/actions/setup@v3
         with:
           api-key: ${{ secrets.INFRACOST_API_KEY }}
 

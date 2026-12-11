@@ -1,0 +1,10 @@
+formatter: markdown table
+output:
+  file: README.md
+  mode: inject
+settings:
+  anchor: true
+  lockfile: false
+sort:
+  enabled: true
+  by: required
