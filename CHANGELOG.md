@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cloudwatch_log_retention_days` accepts the newer CloudWatch retention values (1096, 2192, 2557, 2922, 3288)
 - complete, runnable `examples/basic`
 - replace the deprecated tfsec action with Trivy and update GitHub Actions versions
+- infracost: price `examples/basic` and skip when `INFRACOST_API_KEY` is unavailable (fork PRs)
 
 ## [2.0.2] - 20-10-2022
 

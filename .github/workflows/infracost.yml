@@ -6,28 +6,41 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   infracost:
     name: infracost
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
 
     env:
-      TF_ROOT: .
+      # The example has a provider and region, so it can be priced; the module root cannot.
+      TF_ROOT: examples/basic
+      # Repository secrets are not passed to pull requests from forks.
+      INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
 
     steps:
+      - name: Skip without API key
+        if: env.INFRACOST_API_KEY == ''
+        run: echo "::notice::INFRACOST_API_KEY is not available (e.g. pull request from a fork); skipping cost estimate."
+
       - name: Clone repo
+        if: env.INFRACOST_API_KEY != ''
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Infracost
+        if: env.INFRACOST_API_KEY != ''
         uses: infracost/actions/setup@v3
         with:
-          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          api-key: ${{ env.INFRACOST_API_KEY }}
 
       - name: Generate Infracost cost estimate
+        if: env.INFRACOST_API_KEY != ''
         run: |
-          infracost breakdown --path=${TF_ROOT} \
-                              --format=json \
-                              --out-file=/tmp/infracost.json
+          infracost breakdown --path="${TF_ROOT}" \
+                              --format=table
